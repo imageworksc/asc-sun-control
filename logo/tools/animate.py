@@ -22,6 +22,7 @@ SPEED = 0.8      # play at 80% of the timeline length: one loop is 5.6 seconds
 WORDS_IN = (3.2, 3.9)
 FADE_OUT = (6.4, 7.0)
 ONCE = False     # True: play once and stay on the finished logo (for a site header)
+ONCE_SPEED = 0.65  # the header version plays a little faster: about 2.5 seconds
 
 
 def length():
@@ -105,7 +106,7 @@ def build(out, name, once=False):
         x1, x2 = tx - q1[0], tx - q2[0] - shift
         width = max(x1 + q1[2], x2 + q2[2])
         top = max(-q1[1] - a, over + EXT); bottom = max(q1[3], q2[3], EXT); height = H + top + bottom
-        style = (f'.part,.words{{animation-duration:{length() * SPEED:g}s;{repeat};animation-timing-function:ease-in-out;'
+        style = (f'.part,.words{{animation-duration:{length() * (ONCE_SPEED if ONCE else SPEED):g}s;{repeat};animation-timing-function:ease-in-out;'
                  f'transform-box:fill-box;transform-origin:center}}'
                  f'.words{{fill:{ink};animation-name:words}}'
                  + keyframes('words', *WORDS_IN, 'opacity:0;transform:translate(-24px,0)', 'opacity:1;transform:translate(0,0)')
@@ -115,7 +116,7 @@ def build(out, name, once=False):
         open(f'{folder}/asc-logo-option-{num}-{short}-{suffix}-{theme}.svg', 'w').write(
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.2f}" height="{height:.2f}" viewBox="0 {-top:.2f} {width:.2f} {height:.2f}" '
             f'role="img" aria-label="Atlantic Sun Control"><style>{style}</style><defs>{defs}</defs>{body}{words}</svg>')
-    print(f'{name}: {suffix}, {width:.0f} x {height:.0f}, {length() * SPEED:g} s')
+    print(f'{name}: {suffix}, {width:.0f} x {height:.0f}, {length() * (ONCE_SPEED if ONCE else SPEED):g} s')
 
 
 if __name__ == '__main__':
