@@ -63,8 +63,18 @@ const CATS = [
   },
 ].map((cat) => ({ ...cat, items: cat.items.map(([label, path]) => ({ label, href: site(path) })) }));
 
+/* "About" opens a short list: the About Us page, then the Resources pages of the live site */
+const ABOUT = [
+  ['About Us', '/about-us'],
+  ['Tinting FAQs', '/faqs'],
+  ['Blogs & Articles', '/blog'],
+  ['Case Studies', '/case-studies'],
+  ['Tinting Benefits', '/benefits'],
+  ['Gallery', '/gallery'],
+].map(([label, path]) => ({ label, href: site(path) }));
+
 const TOP = [
-  { label: 'About', href: site('/about-us') },
+  { label: 'About', sub: ABOUT },
   { label: 'Products & Services', dropdown: true },
   { label: 'Who We Serve', href: '#serve' },
 ];
@@ -93,10 +103,42 @@ const link = (className, text, href = '#') => {
 const initDesktop = (bar) => {
   const nav = bar.querySelector('#ascNav');
   const panel = bar.querySelector('#ascPanel');
+  const hover = window.matchMedia('(hover: hover)').matches;
   let dropBtn = null;
   let open = false;
+  const subs = [];
 
-  TOP.forEach((item) => {
+  /* A top link with a short list under it (About) */
+  const addSub = (li, item, i) => {
+    const btn = el('button', 'asc-navbtn');
+    btn.type = 'button';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', `asc-sub-${i}`);
+    btn.append(el('span', null, item.label), el('span', 'asc-caret'));
+    const drop = el('div', 'asc-sub');
+    drop.id = `asc-sub-${i}`;
+    const list = el('ul', 'asc-dd-list');
+    item.sub.forEach(({ label, href }) => {
+      const row = el('li');
+      row.append(link(null, label, href));
+      list.append(row);
+    });
+    drop.append(list);
+    li.classList.add('has-sub');
+    li.append(btn, drop);
+    subs.push({ li, btn });
+  };
+
+  /* Opens one short list (or none with null) */
+  const showSub = (target) => {
+    subs.forEach(({ li, btn }) => {
+      const on = li === target;
+      li.classList.toggle('is-open', on);
+      btn.setAttribute('aria-expanded', on);
+    });
+  };
+
+  TOP.forEach((item, i) => {
     const li = el('li');
     if (item.dropdown) {
       dropBtn = el('button', 'asc-navbtn');
@@ -105,6 +147,8 @@ const initDesktop = (bar) => {
       dropBtn.setAttribute('aria-controls', panel.id);
       dropBtn.append(el('span', null, item.label), el('span', 'asc-caret'));
       li.append(dropBtn);
+    } else if (item.sub) {
+      addSub(li, item, i);
     } else {
       li.append(link('asc-navbtn', item.label, item.href));
     }
@@ -160,10 +204,11 @@ const initDesktop = (bar) => {
     dropBtn.setAttribute('aria-expanded', on);
     panel.classList.toggle('is-open', on);
     if (!on) showCat(-1);
+    if (on) showSub(null);
   };
 
   dropBtn.addEventListener('click', () => setOpen(!open));
-  if (window.matchMedia('(hover: hover)').matches) {
+  if (hover) {
     dropBtn.addEventListener('mouseenter', () => setOpen(true));
     nav.addEventListener('mouseover', (e) => {
       const item = e.target.closest('.asc-navbtn');
@@ -171,10 +216,36 @@ const initDesktop = (bar) => {
     });
     bar.addEventListener('mouseleave', () => setOpen(false));
   }
+
+  subs.forEach(({ li, btn }) => {
+    btn.addEventListener('click', () => {
+      const on = !li.classList.contains('is-open');
+      if (on) setOpen(false);
+      showSub(on ? li : null);
+    });
+    /* keyboard focus opens the list; a tap or click is handled by the click above */
+    li.addEventListener('focusin', (e) => {
+      if (!e.target.matches(':focus-visible')) return;
+      setOpen(false);
+      showSub(li);
+    });
+    li.addEventListener('focusout', (e) => { if (!li.contains(e.relatedTarget)) showSub(null); });
+    if (hover) {
+      li.addEventListener('mouseenter', () => showSub(li));
+      li.addEventListener('mouseleave', () => showSub(null));
+    }
+  });
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && open) {
+    if (e.key !== 'Escape') return;
+    if (open) {
       setOpen(false);
       dropBtn.focus();
+    }
+    const openSub = subs.find(({ li }) => li.classList.contains('is-open'));
+    if (openSub) {
+      openSub.btn.focus();   /* focus first: it would reopen the list */
+      showSub(null);
     }
   });
   panel.addEventListener('click', (e) => {
@@ -222,7 +293,30 @@ const initMobile = (bar) => {
 
   TOP.filter((item) => !item.dropdown).forEach((item) => {
     const sec = el('div', 'asc-msec');
-    sec.append(link('asc-mbtn', item.label, item.href));
+    if (item.sub) {
+      /* About: collapsible, like the product categories */
+      const head = el('button', 'asc-mbtn');
+      head.type = 'button';
+      head.setAttribute('aria-expanded', 'false');
+      head.append(el('span', null, item.label), el('span', 'asc-caret'));
+      const body = el('div', 'asc-mbody');
+      body.hidden = true;
+      const list = el('ul');
+      item.sub.forEach(({ label, href }) => {
+        const li = el('li');
+        li.append(link(null, label, href));
+        list.append(li);
+      });
+      body.append(list);
+      head.addEventListener('click', () => {
+        const expanded = head.getAttribute('aria-expanded') === 'true';
+        head.setAttribute('aria-expanded', !expanded);
+        body.hidden = expanded;
+      });
+      sec.append(head, body);
+    } else {
+      sec.append(link('asc-mbtn', item.label, item.href));
+    }
     drawer.append(sec);
   });
 

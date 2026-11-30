@@ -51,6 +51,11 @@
 .asc-navbtn[aria-expanded="true"]::after{transform:scaleX(0)}
 .asc-caret{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;opacity:.75;transition:transform .2s var(--ease)}
 .asc-navbtn[aria-expanded="true"] .asc-caret{transform:rotate(180deg)}
+/* About: a short list that hangs from the grey tab, in the same grey as the mega panel */
+.asc-sub{display:none;position:absolute;left:0;top:100%;z-index:45;min-width:max(100%,260px);padding:6px 24px 16px;background:var(--mega);box-shadow:0 16px 28px -12px rgba(22,24,31,.38)}
+.asc-nav > li.is-open > .asc-sub{display:block}
+.asc-sub .asc-dd-list a::before{background:rgba(22,24,31,.12)}
+.asc-bar:has(.has-sub.is-open){border-bottom-color:var(--mega)}
 
 /* ---------------------------------------------------------------------
    4. Phone + buttons (match the page's .btn--primary / .btn--line)
