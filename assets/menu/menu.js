@@ -64,10 +64,9 @@ const CATS = [
 ].map((cat) => ({ ...cat, items: cat.items.map(([label, path]) => ({ label, href: site(path) })) }));
 
 const TOP = [
-  { label: 'About Us', href: site('/about-us') },
+  { label: 'About', href: site('/about-us') },
   { label: 'Products & Services', dropdown: true },
   { label: 'Who We Serve', href: '#serve' },
-  { label: 'Resources', href: site('/resources') },
 ];
 
 /* Creates an element with an optional class and text */
