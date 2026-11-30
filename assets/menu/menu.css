@@ -39,7 +39,7 @@
 /* ---------------------------------------------------------------------
    3. Top links
    --------------------------------------------------------------------- */
-.asc-nav{flex:1 1 auto;align-self:stretch;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0}
+.asc-nav{flex:1 1 auto;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0} /* links sit next to the phone */
 .asc-nav > li{flex:0 0 auto;align-self:stretch;display:flex;align-items:center;position:relative;isolation:isolate}
 .asc-navbtn{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;background:none;border:0;cursor:pointer;text-decoration:none;white-space:nowrap;font:600 13px/1 'Jost',sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:var(--slate);transition:color .2s var(--ease)}
 .asc-navbtn::after{content:'';position:absolute;left:15px;right:15px;bottom:13px;height:2px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .22s var(--ease)}
