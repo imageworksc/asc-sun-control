@@ -33,7 +33,7 @@ python3 -m venv .venv
 
 ## The final logo
 
-`option-3b-final` is the chosen logo. Its name is set at `NAME_SCALE` (0.92) of the grid size, `NAME_GAP` (1.3u) from the sun, and base aligned: the last baseline sits `NAME_RAISE` (6 units, 2.5% of the sun) above the bottom of the sun. It builds into `../final`; see the README there.
+`option-3b-final` is the chosen logo. Its name is set at `NAME_SCALE` (0.92) of the grid size, `NAME_GAP` (1.7u) from the sun, and base aligned: the last baseline sits `NAME_RAISE` (6 units, 2.5% of the sun) above the bottom of the sun. It builds into `../final`; see the README there.
 
 ## The rules in the code
 

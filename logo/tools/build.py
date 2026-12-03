@@ -228,7 +228,7 @@ def lockup(name, num, short, mark, symbol, font, case, gap, k=None):
 
 horizon_mark = flat_mark(horizon, over=4.0)
 NAME_SCALE = 0.92   # the final logo's name, relative to the proposal grid
-NAME_GAP = 1.3      # sun to name, in u of the name
+NAME_GAP = 1.7      # sun to name, in u of the name
 NAME_RAISE = 6.0    # the last baseline sits this far above the bottom of the sun (the sun is 237 high)
 JOBS = {
     'option-1-glass': lambda: lockup('option-1-glass', '1', 'glass', flat_mark(glass, GLASS), flat_symbol(glass, GLASS), SCH, 'title', 1.0),
