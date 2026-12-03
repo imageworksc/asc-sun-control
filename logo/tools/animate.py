@@ -84,7 +84,7 @@ def sun_symbol(ink):
 OPTIONS = {   # folder: (file key, short name, symbol, typeface, case, symbol-to-text gap in u[, name scale, base aligned])
     'option-2-window': ('2', 'window', window_symbol, INS, 'title', 1.25),
     'option-3-horizon': ('3', 'horizon', horizon_symbol, NEWS, 'title', 1.0),
-    'option-3b-horizon-title': ('3b', 'horizon-title', horizon_symbol, FIG, 'title', 1.0),
+    'option-3b-horizon-title': ('3b', 'horizon-title', horizon_symbol, FIG, 'title', 1.0, NAME_SCALE),  # chosen: base aligned
     'option-3b-horizon-grotesk': ('3b', 'horizon-grotesk', horizon_symbol, SCH, 'title', 1.0),
     'option-4b-current-sun-serif': ('4b', 'current-sun-serif', sun_symbol, NEWS, 'title', 1.25),
     'option-3b-final': ('3b', 'final', horizon_symbol, FIG, 'title', 1.0, NAME_SCALE),

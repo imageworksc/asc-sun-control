@@ -21,7 +21,7 @@ img { display: block; height: auto; max-width: 100%; }
 /* Logo widths, in the shared scale */
 .w-2 { width: calc(var(--u) * 910); }
 .w-3 { width: calc(var(--u) * 917); }
-.w-3b-upper { width: calc(var(--u) * 909); }
+.w-3b-upper { width: calc(var(--u) * 829); }
 .w-3b-type { width: calc(var(--u) * 935); }
 .w-4b { width: calc(var(--u) * 796); }
 

@@ -234,7 +234,7 @@ JOBS = {
     'option-3-horizon': lambda: lockup('option-3-horizon', '3', 'horizon', horizon_mark, flat_symbol(horizon), NEWS, 'title', 1.0),
     'option-3b-horizon-lower': lambda: lockup('option-3b-horizon-lower', '3b', 'horizon-lower', horizon_mark, flat_symbol(horizon), FIG, 'lower', 1.0),
     # Round 2: 3B with a capital first letter, and 3B in the typeface of Option 1
-    'option-3b-horizon-title': lambda: lockup('option-3b-horizon-title', '3b', 'horizon-title', horizon_mark, flat_symbol(horizon), FIG, 'title', 1.0),
+    'option-3b-horizon-title': lambda: lockup('option-3b-horizon-title', '3b', 'horizon-title', horizon_mark, flat_symbol(horizon), FIG, 'title', 1.0, k=NAME_SCALE),  # chosen: base aligned
     'option-3b-horizon-grotesk': lambda: lockup('option-3b-horizon-grotesk', '3b', 'horizon-grotesk', horizon_mark, flat_symbol(horizon), SCH, 'title', 1.0),
     # The chosen logo: 3B with a capital first letter, the name base aligned on the sun and a little smaller
     'option-3b-final': lambda: lockup('option-3b-final', '3b', 'final', horizon_mark, flat_symbol(horizon), FIG, 'title', 1.0, k=NAME_SCALE),
