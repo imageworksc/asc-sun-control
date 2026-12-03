@@ -14,7 +14,7 @@ Usage: python animate.py OUT [option names...]   writes OUT/<option>/animation/*
 import os
 import sys
 from pathops import PathOp
-from build import (H, U, EXT, INK, WHITE, ORANGE, INS, SCH, NEWS, FIG, NAME_SCALE, rect, circle, both, d_of,
+from build import (H, U, EXT, INK, WHITE, ORANGE, INS, SCH, NEWS, FIG, NAME_SCALE, NAME_GAP, rect, circle, both, d_of,
                    name_layout, current_sun)
 
 LOOP = 7.0       # timeline length in seconds; the keyframes are set on this scale
@@ -84,10 +84,10 @@ def sun_symbol(ink):
 OPTIONS = {   # folder: (file key, short name, symbol, typeface, case, symbol-to-text gap in u[, name scale, base aligned])
     'option-2-window': ('2', 'window', window_symbol, INS, 'title', 1.25),
     'option-3-horizon': ('3', 'horizon', horizon_symbol, NEWS, 'title', 1.0),
-    'option-3b-horizon-title': ('3b', 'horizon-title', horizon_symbol, FIG, 'title', 1.0, NAME_SCALE),  # chosen: base aligned
+    'option-3b-horizon-title': ('3b', 'horizon-title', horizon_symbol, FIG, 'title', NAME_GAP, NAME_SCALE),  # chosen: base aligned
     'option-3b-horizon-grotesk': ('3b', 'horizon-grotesk', horizon_symbol, SCH, 'title', 1.0),
     'option-4b-current-sun-serif': ('4b', 'current-sun-serif', sun_symbol, NEWS, 'title', 1.25),
-    'option-3b-final': ('3b', 'final', horizon_symbol, FIG, 'title', 1.0, NAME_SCALE),
+    'option-3b-final': ('3b', 'final', horizon_symbol, FIG, 'title', NAME_GAP, NAME_SCALE),
 }
 
 

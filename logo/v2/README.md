@@ -8,7 +8,7 @@ Round 1 stays at https://imageworksc.github.io/asc-sun-control/logo/
 |---|---|---|
 | 2 · Window | Kept. The four panes stand for Solar, Security, Graphics and Shades | Instrument Sans 600 |
 | 3 · Horizon | Kept | Newsreader 500 |
-| 3B · Upper case | Chosen. Option 3B with a capital first letter on each word, the name at 88% and base aligned on the sun | Figtree 600 |
+| 3B · Upper case | Chosen. Option 3B with a capital first letter on each word, the name at 92% and base aligned on the sun | Figtree 600 |
 | 3B · Option 1 type | Option 3B in the typeface of Option 1 | Schibsted Grotesk 600 |
 | 4B · Current Sun, serif | Kept | Newsreader 500 |
 

@@ -166,8 +166,8 @@ def lettering(font, case):
 def name_layout(font, case, mw, over, gap, k=None):
     """Places the name beside a symbol mw wide.
     k=None: the name is centred on the symbol (the symbol extends 0.5u above and below it).
-    k=0.88 and so on: the name is set at k times the size and base aligned, so the last
-    baseline sits on the bottom of the symbol; the gap shrinks with the name."""
+    k=0.92 and so on: the name is set at k times the size and base aligned, so the last
+    baseline sits on the bottom of the symbol (raised by NAME_RAISE); the gap scales with the name."""
     p1, q1, p2, q2, a, shift, size, steps = lettering(font, case)
     if k is None:
         tx = mw + gap * U
@@ -180,15 +180,15 @@ def name_layout(font, case, mw, over, gap, k=None):
         guides = (0, a, H - a, H)
     else:
         tx = mw + gap * U * k
-        oy = H + EXT - k * H                       # last baseline on the bottom of the symbol
+        oy = H + EXT - k * H - NAME_RAISE          # last baseline on the bottom of the symbol, raised a touch
         x1, x2 = -q1[0], -q2[0] - shift
         width = tx + k * max(x1 + q1[2], x2 + q2[2])
         top = max(over + EXT, -(oy + k * (a + q1[1])))
-        bottom = max(EXT, EXT + k * q2[3])
+        bottom = max(EXT, EXT - NAME_RAISE + k * q2[3])
         inner = (f'<g transform="translate({tx:.2f} {oy:.2f}) scale({k:g})">'
                  f'<path transform="translate({x1:.2f} {a:.2f})" d="{p1}"/>'
                  f'<path transform="translate({x2:.2f} {H:.2f})" d="{p2}"/></g>')
-        guides = (oy, oy + k * a, oy + k * (H - a), H + EXT)
+        guides = (oy, oy + k * a, oy + k * (H - a), oy + k * H)
         size *= k
     return dict(width=width, top=top, bottom=bottom, height=H + top + bottom, inner=inner,
                 guides=guides, tx=tx, a=a, steps=steps, size=size)
@@ -227,17 +227,19 @@ def lockup(name, num, short, mark, symbol, font, case, gap, k=None):
 
 
 horizon_mark = flat_mark(horizon, over=4.0)
-NAME_SCALE = 0.88   # the final logo's name, relative to the proposal grid
+NAME_SCALE = 0.92   # the final logo's name, relative to the proposal grid
+NAME_GAP = 1.3      # sun to name, in u of the name
+NAME_RAISE = 6.0    # the last baseline sits this far above the bottom of the sun (the sun is 237 high)
 JOBS = {
     'option-1-glass': lambda: lockup('option-1-glass', '1', 'glass', flat_mark(glass, GLASS), flat_symbol(glass, GLASS), SCH, 'title', 1.0),
     'option-2-window': lambda: lockup('option-2-window', '2', 'window', flat_mark(window), flat_symbol(window), INS, 'title', 1.25),
     'option-3-horizon': lambda: lockup('option-3-horizon', '3', 'horizon', horizon_mark, flat_symbol(horizon), NEWS, 'title', 1.0),
     'option-3b-horizon-lower': lambda: lockup('option-3b-horizon-lower', '3b', 'horizon-lower', horizon_mark, flat_symbol(horizon), FIG, 'lower', 1.0),
     # Round 2: 3B with a capital first letter, and 3B in the typeface of Option 1
-    'option-3b-horizon-title': lambda: lockup('option-3b-horizon-title', '3b', 'horizon-title', horizon_mark, flat_symbol(horizon), FIG, 'title', 1.0, k=NAME_SCALE),  # chosen: base aligned
+    'option-3b-horizon-title': lambda: lockup('option-3b-horizon-title', '3b', 'horizon-title', horizon_mark, flat_symbol(horizon), FIG, 'title', NAME_GAP, k=NAME_SCALE),  # chosen: base aligned
     'option-3b-horizon-grotesk': lambda: lockup('option-3b-horizon-grotesk', '3b', 'horizon-grotesk', horizon_mark, flat_symbol(horizon), SCH, 'title', 1.0),
     # The chosen logo: 3B with a capital first letter, the name base aligned on the sun and a little smaller
-    'option-3b-final': lambda: lockup('option-3b-final', '3b', 'final', horizon_mark, flat_symbol(horizon), FIG, 'title', 1.0, k=NAME_SCALE),
+    'option-3b-final': lambda: lockup('option-3b-final', '3b', 'final', horizon_mark, flat_symbol(horizon), FIG, 'title', NAME_GAP, k=NAME_SCALE),
     'option-4-current-sun': lambda: lockup('option-4-current-sun', '4', 'current-sun', sun_mark('a'), sun_symbol, FIG, 'lower', 1.25),
     'option-4b-current-sun-serif': lambda: lockup('option-4b-current-sun-serif', '4b', 'current-sun-serif', sun_mark('a'), sun_symbol, NEWS, 'title', 1.25),
 }
