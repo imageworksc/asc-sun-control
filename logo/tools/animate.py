@@ -14,8 +14,8 @@ Usage: python animate.py OUT [option names...]   writes OUT/<option>/animation/*
 import os
 import sys
 from pathops import PathOp
-from build import (H, U, EXT, INK, WHITE, ORANGE, INS, SCH, NEWS, FIG, rect, circle, both, d_of,
-                   lettering, current_sun)
+from build import (H, U, EXT, INK, WHITE, ORANGE, INS, SCH, NEWS, FIG, NAME_SCALE, rect, circle, both, d_of,
+                   name_layout, current_sun)
 
 LOOP = 7.0       # timeline length in seconds; the keyframes are set on this scale
 SPEED = 0.8      # play at 80% of the timeline length: one loop is 5.6 seconds
@@ -81,20 +81,21 @@ def sun_symbol(ink):
     return MH / 2, 0.0, clip, css, f'<g clip-path="url(#above)"><g class="part rise">{sun}</g></g>'
 
 
-OPTIONS = {   # folder: (file key, short name, symbol, typeface, case, symbol-to-text gap in u)
+OPTIONS = {   # folder: (file key, short name, symbol, typeface, case, symbol-to-text gap in u[, name scale, base aligned])
     'option-2-window': ('2', 'window', window_symbol, INS, 'title', 1.25),
     'option-3-horizon': ('3', 'horizon', horizon_symbol, NEWS, 'title', 1.0),
     'option-3b-horizon-title': ('3b', 'horizon-title', horizon_symbol, FIG, 'title', 1.0),
     'option-3b-horizon-grotesk': ('3b', 'horizon-grotesk', horizon_symbol, SCH, 'title', 1.0),
     'option-4b-current-sun-serif': ('4b', 'current-sun-serif', sun_symbol, NEWS, 'title', 1.25),
+    'option-3b-final': ('3b', 'final', horizon_symbol, FIG, 'title', 1.0, NAME_SCALE),
 }
 
 
 def build(out, name, once=False):
     global ONCE
     ONCE = once
-    num, short, symbol, font, case, gap = OPTIONS[name]
-    p1, q1, p2, q2, a, shift, size, steps = lettering(font, case)
+    num, short, symbol, font, case, gap, *scale = OPTIONS[name]
+    k = scale[0] if scale else None
     folder = f'{out}/{name}/animation'
     repeat = 'animation-iteration-count:1;animation-fill-mode:both' if once else 'animation-iteration-count:infinite'
     suffix = 'animated-once' if once else 'animated'
@@ -102,17 +103,14 @@ def build(out, name, once=False):
     for theme in ('light', 'dark'):
         ink = INK if theme == 'light' else WHITE
         mw, over, defs, css, body = symbol(ink)
-        tx = mw + gap * U
-        x1, x2 = tx - q1[0], tx - q2[0] - shift
-        width = max(x1 + q1[2], x2 + q2[2])
-        top = max(-q1[1] - a, over + EXT); bottom = max(q1[3], q2[3], EXT); height = H + top + bottom
+        L = name_layout(font, case, mw, over, gap, k)
+        width, top, height = L['width'], L['top'], L['height']
         style = (f'.part,.words{{animation-duration:{length() * (ONCE_SPEED if ONCE else SPEED):g}s;{repeat};animation-timing-function:ease-in-out;'
                  f'transform-box:fill-box;transform-origin:center}}'
                  f'.words{{fill:{ink};animation-name:words}}'
                  + keyframes('words', *WORDS_IN, 'opacity:0;transform:translate(-24px,0)', 'opacity:1;transform:translate(0,0)')
                  + css + '@media (prefers-reduced-motion:reduce){.part,.words{animation:none}}')
-        words = (f'<g class="words"><path transform="translate({x1:.2f} {a:.2f})" d="{p1}"/>'
-                 f'<path transform="translate({x2:.2f} {H:.2f})" d="{p2}"/></g>')
+        words = f'<g class="words">{L["inner"]}</g>'
         open(f'{folder}/asc-logo-option-{num}-{short}-{suffix}-{theme}.svg', 'w').write(
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.2f}" height="{height:.2f}" viewBox="0 {-top:.2f} {width:.2f} {height:.2f}" '
             f'role="img" aria-label="Atlantic Sun Control"><style>{style}</style><defs>{defs}</defs>{body}{words}</svg>')

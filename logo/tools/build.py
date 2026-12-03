@@ -163,22 +163,47 @@ def lettering(font, case):
     return p1, q1, p2, q2, a, shift, size, steps
 
 
-def lockup(name, num, short, mark, symbol, font, case, gap):
+def name_layout(font, case, mw, over, gap, k=None):
+    """Places the name beside a symbol mw wide.
+    k=None: the name is centred on the symbol (the symbol extends 0.5u above and below it).
+    k=0.88 and so on: the name is set at k times the size and base aligned, so the last
+    baseline sits on the bottom of the symbol; the gap shrinks with the name."""
     p1, q1, p2, q2, a, shift, size, steps = lettering(font, case)
+    if k is None:
+        tx = mw + gap * U
+        x1, x2 = tx - q1[0], tx - q2[0] - shift
+        width = max(x1 + q1[2], x2 + q2[2])
+        top = max(-q1[1] - a, over + EXT)          # ascenders or the symbol, whichever is higher
+        bottom = max(q1[3], q2[3], EXT)            # round letters dip below the baseline
+        inner = (f'<path transform="translate({x1:.2f} {a:.2f})" d="{p1}"/>'
+                 f'<path transform="translate({x2:.2f} {H:.2f})" d="{p2}"/>')
+        guides = (0, a, H - a, H)
+    else:
+        tx = mw + gap * U * k
+        oy = H + EXT - k * H                       # last baseline on the bottom of the symbol
+        x1, x2 = -q1[0], -q2[0] - shift
+        width = tx + k * max(x1 + q1[2], x2 + q2[2])
+        top = max(over + EXT, -(oy + k * (a + q1[1])))
+        bottom = max(EXT, EXT + k * q2[3])
+        inner = (f'<g transform="translate({tx:.2f} {oy:.2f}) scale({k:g})">'
+                 f'<path transform="translate({x1:.2f} {a:.2f})" d="{p1}"/>'
+                 f'<path transform="translate({x2:.2f} {H:.2f})" d="{p2}"/></g>')
+        guides = (oy, oy + k * a, oy + k * (H - a), H + EXT)
+        size *= k
+    return dict(width=width, top=top, bottom=bottom, height=H + top + bottom, inner=inner,
+                guides=guides, tx=tx, a=a, steps=steps, size=size)
+
+
+def lockup(name, num, short, mark, symbol, font, case, gap, k=None):
     mw, over = mark('size')
-    tx = mw + gap * U
-    x1, x2 = tx - q1[0], tx - q2[0] - shift
-    width = max(x1 + q1[2], x2 + q2[2])
-    top = max(-q1[1] - a, over + EXT)          # ascenders or the symbol, whichever is higher
-    bottom = max(q1[3], q2[3], EXT)            # round letters dip below the baseline
-    height = H + top + bottom
+    L = name_layout(font, case, mw, over, gap, k)
+    width, top, height, tx, a, steps, size = L['width'], L['top'], L['height'], L['tx'], L['a'], L['steps'], L['size']
     os.makedirs(f'{OUT}/{name}/svg', exist_ok=True)
     os.makedirs(f'{OUT}/construction', exist_ok=True)
     for theme, col in (('light', INK), ('dark', WHITE)):
         defs, body = mark(theme)
         dtag = f'<defs>{defs}</defs>' if defs else ''
-        words = (f'<g fill="{col}"><path transform="translate({x1:.2f} {a:.2f})" d="{p1}"/>'
-                 f'<path transform="translate({x2:.2f} {H:.2f})" d="{p2}"/></g>')
+        words = f'<g fill="{col}">{L["inner"]}</g>'
         open(f'{OUT}/{name}/svg/asc-logo-option-{num}-{short}-{theme}.svg', 'w').write(
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.2f}" height="{height:.2f}" viewBox="0 {-top:.2f} {width:.2f} {height:.2f}" role="img" aria-label="Atlantic Sun Control">{dtag}{body}{words}</svg>')
         sw, sdefs, sbody = symbol(theme)
@@ -187,10 +212,12 @@ def lockup(name, num, short, mark, symbol, font, case, gap):
         # Spacing drawing: the grid, the gaps and the clear space, on one shared canvas width
         guide = '#2F80ED' if theme == 'light' else '#6FB1FF'
         Z = 2 * U; ax, ay, aw, ah = -Z, -top - Z, width + 2 * Z, height + 2 * Z
-        lines = ''.join(f'<path d="M{-Z:.1f} {y:.2f}H{width + Z:.1f}"/>' for y in (0, a, H - a, H))
+        gy = L['guides']
+        lines = ''.join(f'<path d="M{-Z:.1f} {y:.2f}H{width + Z:.1f}"/>' for y in gy)
         lines += ''.join(f'<path d="M{x:.2f} {ay:.1f}V{ay + ah:.1f}"/>' for x in (mw, tx))
         tg = lambda t, x, y: f'<path fill="{guide}" transform="translate({x:.1f} {y:.1f})" d="{outline(t, LABEL, 22)[0]}"/>'
-        tags = (tg(steps[0], width + Z + 12, a / 2 + 8) + tg(steps[1], width + Z + 12, H / 2 + 8) + tg(steps[2], width + Z + 12, H - a / 2 + 8)
+        tags = (tg(steps[0], width + Z + 12, (gy[0] + gy[1]) / 2 + 8) + tg(steps[1], width + Z + 12, (gy[1] + gy[2]) / 2 + 8)
+                + tg(steps[2], width + Z + 12, (gy[2] + gy[3]) / 2 + 8)
                 + tg(f'{gap:g}u', mw - 6, ay + ah + 30) + tg('2u clear space', ax, ay - 12))
         open(f'{OUT}/construction/construction-option-{num}-{short}-{theme}.svg', 'w').write(
             f'<svg xmlns="http://www.w3.org/2000/svg" width="1190.0" height="{ah + 90:.1f}" viewBox="{ax - 2:.1f} {ay - 44:.1f} 1190.0 {ah + 90:.1f}" role="img" aria-label="Spacing of option {num}">{dtag}'
@@ -200,6 +227,7 @@ def lockup(name, num, short, mark, symbol, font, case, gap):
 
 
 horizon_mark = flat_mark(horizon, over=4.0)
+NAME_SCALE = 0.88   # the final logo's name, relative to the proposal grid
 JOBS = {
     'option-1-glass': lambda: lockup('option-1-glass', '1', 'glass', flat_mark(glass, GLASS), flat_symbol(glass, GLASS), SCH, 'title', 1.0),
     'option-2-window': lambda: lockup('option-2-window', '2', 'window', flat_mark(window), flat_symbol(window), INS, 'title', 1.25),
@@ -208,6 +236,8 @@ JOBS = {
     # Round 2: 3B with a capital first letter, and 3B in the typeface of Option 1
     'option-3b-horizon-title': lambda: lockup('option-3b-horizon-title', '3b', 'horizon-title', horizon_mark, flat_symbol(horizon), FIG, 'title', 1.0),
     'option-3b-horizon-grotesk': lambda: lockup('option-3b-horizon-grotesk', '3b', 'horizon-grotesk', horizon_mark, flat_symbol(horizon), SCH, 'title', 1.0),
+    # The chosen logo: 3B with a capital first letter, the name base aligned on the sun and a little smaller
+    'option-3b-final': lambda: lockup('option-3b-final', '3b', 'final', horizon_mark, flat_symbol(horizon), FIG, 'title', 1.0, k=NAME_SCALE),
     'option-4-current-sun': lambda: lockup('option-4-current-sun', '4', 'current-sun', sun_mark('a'), sun_symbol, FIG, 'lower', 1.25),
     'option-4b-current-sun-serif': lambda: lockup('option-4b-current-sun-serif', '4b', 'current-sun-serif', sun_mark('a'), sun_symbol, NEWS, 'title', 1.25),
 }

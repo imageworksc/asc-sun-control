@@ -31,6 +31,10 @@ python3 -m venv .venv
 
 `build.py` prints the width of each logo. When a width changes, update the matching `.w-*` class in `assets/logo.css`, and raise the `?v=` number in `index.html` so browsers load the new files.
 
+## The final logo
+
+`option-3b-final` is the chosen logo. Its name is set at `NAME_SCALE` (0.88) of the grid size and base aligned on the sun, so the last baseline sits on the bottom of the sun. It builds into `../final`; see the README there.
+
 ## The rules in the code
 
 - One unit (u) is one sixth of the text block. The symbol is 7u, centred on the text.
